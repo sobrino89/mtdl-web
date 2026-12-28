@@ -62,7 +62,9 @@ OVERWRITES = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempo
 QUERY_SYNTAX = """\
 The query uses the MediathekViewWeb syntax: plain words search topic and title (word prefixes, case does not
 matter); !channel (!zdf), #topic (#tatort), +title, *description, >minutes and <minutes for the length. Words after
-one selector joined by commas must all occur (#sturm,der,liebe); the same selector twice means either (!ard !zdf)."""
+one selector joined by commas must all occur (#sturm,der,liebe); the same selector twice means either (!ard !zdf).
+"two words" in quotes are whole words in a row, also after a selector (#"two words"). A - before any part leaves out
+what the part finds: -word, -"two words", -!channel, -#topic, -+title, -*description, ->80 (80 minutes or more)."""
 
 DRAFT = """\
 A subscription draft: query finds the candidates (search syntax). conditions narrow them down, all must hold, each

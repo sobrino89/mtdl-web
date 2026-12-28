@@ -24,10 +24,33 @@ Beispiele zum Einfügen.
 | `*` | Beschreibung | `*berlin` |
 | `>` | mindestens so viele Minuten | `>80` |
 | `<` | höchstens so viele Minuten | `<10` |
+| `"…"` | genau diese Wörter | `"rote rosen"`, `#"rote rosen"` |
+| `-` | Ausschluss, vor einem Wort oder jeder anderen Angabe | `-mord`, `-!ard`, `-"rote rosen"` |
 
 Verschiedene Angaben gelten zusammen. Wörter hinter einer Angabe, mit Kommas verbunden, müssen alle vorkommen
 (`#sturm,der,liebe`). Dieselbe Angabe zweimal heißt „eines von beiden“ (`!ard !zdf`). Mit einer `#`-Angabe suchen
 freie Wörter nur noch im Titel. Abos verstehen dieselbe Syntax.
+
+Anführungszeichen und `-` gibt es nur in mtdl-web, nicht in MediathekViewWeb.
+
+In **Anführungszeichen** zählen nur ganze Wörter, direkt hintereinander: `"folge 1"` findet „Folge 1“, aber weder
+„Folge 10“ noch „1. Folge“. Das geht auch hinter `!`, `#`, `+` und `*` (`+"folge 1"`). `!"zdf"` findet nur Sender mit
+dem ganzen Wort, `!zdf` auch ZDFinfo und ZDFneo. ß und Apostrophe gehören in Anführungszeichen geschrieben wie im
+Titel.
+
+Ein **Ausschluss** lässt weg, was die Angabe hinter dem `-` fände:
+
+| Beispiel | ohne |
+|---|---|
+| `-mord` | das Wort in Thema oder Titel, auch „Mordkommission“ |
+| `-!zdfinfo` | den Sender |
+| `-#sturm,der,liebe` | Themen mit allen drei Wörtern |
+| `-+"folge 1"` | Titel mit genau diesen Wörtern |
+| `-*berlin` | das Wort in der Beschreibung |
+| `->80`, `-<10` | Sendungen ab 80 Minuten, Sendungen bis 10 Minuten |
+
+Mehrere Ausschlüsse gelten zusammen (`#tatort -münster -wien`). Durchsucht die Suche auch Beschreibungen, gilt das
+ebenso für `-mord`. Sendungen ohne Längenangabe bleiben bei `->80` und `-<10` erhalten, bei `>80` und `<10` fehlen sie.
 
 ## Filter
 
@@ -44,7 +67,7 @@ freie Wörter nur noch im Titel. Abos verstehen dieselbe Syntax.
 | ohne Sonderfassungen | ohne Fassungen mit Audiodeskription, Gebärdensprache, als Hörfassung, in klarer Sprache oder mit Untertiteln (ARTE), so wie Abos sie erkennen |
 | auch künftige Sendungen | Einträge, die erst ab einem späteren Tag abrufbar sind |
 
-Die Suche in Beschreibungen fehlt, wenn `MTDL_INDEX_DESCRIPTION=false` gesetzt ist.
+Die Suche in Beschreibungen, auch `*` und `-*`, fehlt, wenn `MTDL_INDEX_DESCRIPTION=false` gesetzt ist.
 
 Eine Sprachangabe hat die Filmliste nicht. **nur Deutsch** blendet deshalb aus, was sich verrät: die fremdsprachigen
 Ausgaben von ARTE (französisch, englisch, spanisch, polnisch, italienisch), Kennzeichen wie „(Originalversion)“,

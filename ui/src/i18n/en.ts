@@ -156,7 +156,7 @@ export const en: Catalog = {
   "search.placeholder": "Search a show, topic or title",
   "search.clear": "Clear the search",
   "search.syntax": "Search syntax",
-  "search.syntax_intro": "As on MediathekViewWeb. A click adds the example to the search.",
+  "search.syntax_intro": "As on MediathekViewWeb, plus quotes for exact phrases and - for exclusions, also before any other part. A click adds the example to the search.",
   "search.syntax.channel": "Channel",
   "search.syntax.topic": "Topic",
   "search.syntax.title": "Title",
@@ -165,6 +165,9 @@ export const en: Catalog = {
   "search.syntax.shorter": "at most 10 minutes",
   "search.syntax.all": "topic with all three words",
   "search.syntax.either": "ARD or ZDF",
+  "search.syntax.phrase": "exactly these words",
+  "search.syntax.without": "without this word",
+  "search.syntax.without_field": "without ARD, without topic Tatort",
   "search.syntax_rules":
     "Different parts apply together. Free words search topic and title, with a # part only the title. Subscriptions understand the syntax too.",
   "search.no_description_index":

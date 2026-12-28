@@ -165,8 +165,16 @@ _COLUMNS_FOR = {
 
 
 def _all_of(words: Iterable[str]) -> str | None:
-    found = _folded_words(" ".join(words))  # like the index: "İstanbul" and decomposed umlauts stay one word
-    return "(" + " AND ".join(f'"{w}"*' for w in found) + ")" if found else None
+    """Every word as a word prefix, a word in double quotes (a phrase) as whole words in a row. The index holds some
+    words several times (``index_text``), so a phrase is spelled the same way."""
+    found = []
+    for word in words:
+        if not word.startswith('"'):
+            found += [f'"{w}"*' for w in _folded_words(word)]
+        # shortcut: a phrase needs "ß" and apostrophes as in the title, when "ss" for "ß" has to work check the text too
+        elif phrase := " ".join(_WORD.findall(index_text(word))):
+            found.append(f'"{phrase}"')
+    return "(" + " AND ".join(found) + ")" if found else None
 
 
 def match_expression(
@@ -192,9 +200,38 @@ def match_expression(
     return " AND ".join(parts) or None
 
 
+def exclude_expression(q: Query, *, include_description: bool = False, scope: Scope = "topic_title") -> str | None:
+    """FTS5 query for the films the exclusions leave out: what the same words would find. None if nothing is excluded
+    in the text fields (channels and durations: ``FilmStore._conditions``)."""
+    columns = {
+        "words": _COLUMNS_FOR["all" if include_description else scope],
+        "topics": "{topic}",
+        "titles": "{title}",
+        "descriptions": "{description}",
+    }
+    found = [
+        f"{columns[field]} : {words}" for field, group in q.excluded if field in columns and (words := _all_of(group))
+    ]
+    return " OR ".join(found) or None
+
+
 def _folded_words(text: str) -> list[str]:
     """Words as the index holds them (``search_text``)."""
     return _WORD.findall(search_text(text))
+
+
+def _named(channel: str, groups: Iterable[Iterable[str]]) -> bool:
+    """Whether a channel has all words of one of ``groups``, compared as in ``_all_of``. A group without a letter or
+    digit ("!,,") names no channel."""
+    name = _folded_words(channel)
+
+    def has(word: str) -> bool:
+        wanted = _folded_words(word)
+        if word.startswith('"'):
+            return not wanted or f" {' '.join(wanted)} " in f" {' '.join(name)} "
+        return all(any(n.startswith(w) for n in name) for w in wanted)
+
+    return any(all(has(word) for word in group) for group in groups if _folded_words(" ".join(group)))
 
 
 class FilmStore:
@@ -426,10 +463,13 @@ class FilmStore:
     ) -> SearchResult:
         """Newest first. An empty query lists all films. ``query`` may use the MediathekViewWeb syntax."""
         q = parse(query)
-        if (include_description or scope == "all" or q.descriptions) and not self.index_description:
+        if (include_description or scope == "all" or q.needs_descriptions) and not self.index_description:
             raise ValueError("descriptions are not indexed (MTDL_INDEX_DESCRIPTION is off)")
         expression = match_expression(q, include_description=include_description, scope=scope)
         where, params = self._conditions(q)
+        if excluded := exclude_expression(q, include_description=include_description, scope=scope):
+            where.append("film.pk NOT IN (SELECT rowid FROM film_fts WHERE film_fts MATCH ?)")
+            params.append(excluded)
         order = " ORDER BY film.timestamp DESC NULLS LAST, film.id LIMIT ? OFFSET ?"
         if expression is None and not where:
             rows = self._read.all(_SELECT + order, (limit, offset))
@@ -459,13 +499,13 @@ class FilmStore:
         """SQL conditions on ``film`` for channel selectors and duration bounds."""
         where: list[str] = []
         params: list[object] = []
-        if groups := [words for group in q.channels if (words := _folded_words(" ".join(group)))]:
-            names = [
-                name
-                for name in self.channels()
-                if any(all(any(w.startswith(p) for w in _folded_words(name)) for p in words) for words in groups)
-            ]
+        if any(_folded_words(" ".join(group)) for group in q.channels):
+            names = [name for name in self.channels() if _named(name, q.channels)]
             where.append(f"film.channel IN ({', '.join('?' * len(names))})" if names else "0")
+            params += names
+        excluded = [group for field, group in q.excluded if field == "channels"]
+        if excluded and (names := [name for name in self.channels() if _named(name, excluded)]):
+            where.append(f"film.channel NOT IN ({', '.join('?' * len(names))})")
             params += names
         if q.min_seconds is not None:
             where.append("film.duration >= ?")
@@ -473,6 +513,9 @@ class FilmStore:
         if q.max_seconds is not None:
             where.append("film.duration <= ?")
             params.append(q.max_seconds)
+        for bound, seconds in q.excluded_seconds:
+            where.append(f"(film.duration {'>=' if bound == '>' else '<='} ?) IS NOT TRUE")
+            params.append(seconds)
         return where, params
 
     def by_urls(self, urls: Iterable[str]) -> dict[str, Film]:

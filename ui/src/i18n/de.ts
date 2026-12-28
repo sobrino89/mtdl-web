@@ -154,7 +154,7 @@ export const de = {
   "search.placeholder": "Sendung, Thema oder Titel suchen",
   "search.clear": "Suche leeren",
   "search.syntax": "Suchsyntax",
-  "search.syntax_intro": "Wie bei MediathekViewWeb. Ein Klick fügt das Beispiel an die Suche an.",
+  "search.syntax_intro": "Wie bei MediathekViewWeb, dazu Anführungszeichen für feste Wortfolgen und - für Ausschlüsse, auch vor jeder anderen Angabe. Ein Klick fügt das Beispiel an die Suche an.",
   "search.syntax.channel": "Sender",
   "search.syntax.topic": "Thema",
   "search.syntax.title": "Titel",
@@ -163,6 +163,9 @@ export const de = {
   "search.syntax.shorter": "höchstens 10 Minuten",
   "search.syntax.all": "Thema mit allen drei Wörtern",
   "search.syntax.either": "ARD oder ZDF",
+  "search.syntax.phrase": "genau diese Wörter",
+  "search.syntax.without": "ohne dieses Wort",
+  "search.syntax.without_field": "ohne ARD, ohne Thema Tatort",
   "search.syntax_rules":
     "Verschiedene Angaben gelten zusammen. Freie Wörter suchen in Thema und Titel, mit einer #-Angabe nur im Titel. Abos verstehen die Syntax auch.",
   "search.no_description_index":

@@ -605,10 +605,11 @@ async def get_search(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> SearchOut:
     """``q`` understands the MediathekViewWeb syntax: ``!sender``, ``#thema``, ``+titel``, ``*beschreibung``,
-    ``>minuten``, ``<minuten``, commas join words that must all occur. ``scope`` all (or ``description``) also searches
-    descriptions; ``status`` adds what mtdl-web knows per hit."""
+    ``>minuten``, ``<minuten``, commas join words that must all occur; ``"zwei wörter"`` and
+    ``#"zwei wörter"`` are whole words in a row; ``-`` before any part excludes (``-wort``, ``-!sender``, ``->80``).
+    ``scope`` all (or ``description``) also searches descriptions; ``status`` adds what mtdl-web knows per hit."""
     chosen = rt.source()
-    if (description or scope == "all" or parse_query(q).descriptions) and not chosen.description_search:
+    if (description or scope == "all" or parse_query(q).needs_descriptions) and not chosen.description_search:
         raise HTTPException(400, detail={"code": "description_search_unavailable"})
     try:
         result = await chosen.search(q, include_description=description, scope=scope, limit=limit, offset=offset)
@@ -1135,7 +1136,7 @@ async def get_subscriptions(rt: RuntimeDep) -> list[SubscriptionOut]:
 
 def _searchable(rt: Runtime, draft: SubscriptionDraft) -> None:
     """Descriptions (option or ``*`` selector) need the description index."""
-    wanted = draft.include_description or parse_query(draft.query).descriptions
+    wanted = draft.include_description or parse_query(draft.query).needs_descriptions
     if wanted and not rt.source().description_search:
         raise HTTPException(400, detail={"code": "description_search_unavailable"})
 

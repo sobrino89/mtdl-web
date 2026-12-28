@@ -341,7 +341,7 @@
           "search"
         ],
         "summary": "Search films",
-        "description": "``q`` understands the MediathekViewWeb syntax: ``!sender``, ``#thema``, ``+titel``, ``*beschreibung``,\n``>minuten``, ``<minuten``, commas join words that must all occur. ``scope`` all (or ``description``) also searches\ndescriptions; ``status`` adds what mtdl-web knows per hit.",
+        "description": "``q`` understands the MediathekViewWeb syntax: ``!sender``, ``#thema``, ``+titel``, ``*beschreibung``,\n``>minuten``, ``<minuten``, commas join words that must all occur; ``\"zwei wörter\"`` and\n``#\"zwei wörter\"`` are whole words in a row; ``-`` before any part excludes (``-wort``, ``-!sender``, ``->80``).\n``scope`` all (or ``description``) also searches descriptions; ``status`` adds what mtdl-web knows per hit.",
         "operationId": "get_search",
         "security": [
           {

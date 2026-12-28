@@ -22,7 +22,7 @@
 .chip-pop { left: 0; top: calc(100% + 6px); width: 250px; max-height: 340px; overflow: auto; padding: 6px; }
 .chip-pop.wide { width: 300px; }
 .syntax-button { height: 46px; width: 40px; flex: none; }
-.syntax-pop { left: auto; right: 0; width: 320px; max-height: none; }
+.syntax-pop { left: auto; right: 0; width: 320px; max-height: calc(100vh - 110px); } /* above the status bar */
 .syntax-pop p { margin: 2px 8px 6px; }
 .syntax-pop code { min-width: 128px; color: var(--accent-text); }
 .chip-pop.sheet { position: fixed; left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 60vh; }
